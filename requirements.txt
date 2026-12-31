@@ -156,3 +156,6 @@ wrapt==1.17.2
 xxhash==3.5.0
 yellowbrick==1.5
 zipp==3.23.0
+gunicorn
+python-dotenv
+Flask-Limiter
