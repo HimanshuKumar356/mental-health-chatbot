@@ -27,7 +27,7 @@ def generate_ai_reply(user_message, chat_history):
     start = time.time()
 
     response = client.models.generate_content(
-        model="gemini-2.5-flash",
+        model="gemini-3.5-flash-lite",
         contents=SYSTEM_PROMPT + "\n\n" + "\n".join(messages)
     )
 
@@ -62,7 +62,7 @@ Suggestion:
     start = time.time()
 
     response = client.models.generate_content(
-        model="gemini-2.5-flash",
+        model="gemini-3.5-flash-lite",
         contents=prompt
     )
 
