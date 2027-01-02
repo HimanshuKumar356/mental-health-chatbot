@@ -9,3 +9,4 @@ Flask-Bcrypt
 Flask-JWT-Extended
 Flask-Migrate
 psycopg[binary]
+google-genai
