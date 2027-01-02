@@ -41,7 +41,10 @@ CORS(
         r"/*": {
             "origins": [r"https://.*\.vercel\.app","http://localhost:5173"]
         }
-    }
+    },
+
+    methods=["GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"],
+    allow_headers=["Content-Type", "Authorization"]
 )
 
 limiter = Limiter(
