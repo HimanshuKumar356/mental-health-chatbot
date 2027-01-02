@@ -39,11 +39,10 @@ CORS(
     app,
     resources={
         r"/*": {
-            "origins": Config.FRONTEND_ORIGINS
+            "origins": [r"https://.*\.vercel\.app","http://localhost:5173"]
         }
     }
 )
-
 
 limiter = Limiter(
     key_func=get_remote_address,
