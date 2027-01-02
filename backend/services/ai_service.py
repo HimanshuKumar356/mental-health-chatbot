@@ -1,77 +1,47 @@
-import time
 
-from ollama import chat
+import os
+import time
+from google import genai
+
+client = genai.Client(api_key=os.getenv("GEMINI_API_KEY"))
 
 SYSTEM_PROMPT = """
 You are a compassionate mental health assistant.
-
-Rules:
-- Be empathetic.
-- Never diagnose diseases.
-- Give short, natural responses.
-- Avoid repeating yourself.
-- Encourage professional help if the user expresses self-harm.
+Be empathetic.
+Never diagnose diseases.
+Give short, natural responses.
+Avoid repeating yourself.
+Encourage professional help if the user expresses self-harm.
 """
 
-
 def generate_ai_reply(user_message, chat_history):
+    messages = []
 
-    messages = [
+    for msg in chat_history:
+        messages.append(
+            f"{msg['role']}: {msg['content']}"
+        )
 
-        {
-
-            "role": "system",
-
-            "content": SYSTEM_PROMPT
-
-        }
-
-    ]
-
-    messages.extend(chat_history)
-
-    messages.append(
-
-        {
-
-            "role": "user",
-
-            "content": user_message
-
-        }
-
-    )
+    messages.append(f"user: {user_message}")
 
     start = time.time()
 
-    response = chat(
-
-        model="llama3.2:3b",
-
-        messages=messages
-
+    response = client.models.generate_content(
+        model="gemini-2.5-flash",
+        contents=SYSTEM_PROMPT + "\n\n" + "\n".join(messages)
     )
 
-    print(
-
-        f"Ollama response time: {time.time()-start:.2f} sec"
-
-    )
+    print(f"Gemini response time: {time.time()-start:.2f} sec")
 
     return {
-
-        "reply": response["message"]["content"],
-
+        "reply": response.text,
         "tokens": None
-
     }
 
 
 def analyze_journal(content):
-
     prompt = f"""
 You are an AI mental wellness assistant.
-
 Analyze this journal entry.
 
 Journal:
@@ -91,58 +61,40 @@ Suggestion:
 
     start = time.time()
 
-    response = chat(
-
-        model="llama3.2:3b",
-
-        messages=[
-
-            {
-
-                "role": "user",
-
-                "content": prompt
-
-            }
-
-        ]
-
+    response = client.models.generate_content(
+        model="gemini-2.5-flash",
+        contents=prompt
     )
 
-    print(
+    print(f"Journal AI time: {time.time()-start:.2f} sec")
 
-        f"Journal AI time: {time.time()-start:.2f} sec"
-
-    )
-
-    text = response["message"]["content"]
+    text = response.text or ""
 
     summary = ""
-
     emotion = ""
-
     suggestion = ""
 
+    current = None
+
     for line in text.splitlines():
-
         if line.startswith("Summary:"):
-
+            current = "summary"
             summary = line.replace("Summary:", "").strip()
-
         elif line.startswith("Emotion:"):
-
+            current = "emotion"
             emotion = line.replace("Emotion:", "").strip()
-
         elif line.startswith("Suggestion:"):
-
+            current = "suggestion"
             suggestion = line.replace("Suggestion:", "").strip()
+        elif current == "summary":
+            summary += " " + line.strip()
+        elif current == "emotion":
+            emotion += " " + line.strip()
+        elif current == "suggestion":
+            suggestion += " " + line.strip()
 
     return {
-
-        "summary": summary,
-
-        "emotion": emotion,
-
-        "suggestion": suggestion
-
+        "summary": summary.strip(),
+        "emotion": emotion.strip(),
+        "suggestion": suggestion.strip()
     }
