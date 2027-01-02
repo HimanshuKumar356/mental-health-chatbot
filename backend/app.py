@@ -39,10 +39,9 @@ CORS(
     app,
     resources={
         r"/api/.*": {
-            "origins": [r"https://.*\.vercel\.app","http://localhost:5173"]
+            "origins": "*"
         }
     },
-
     methods=["GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"],
     allow_headers=["Content-Type", "Authorization"]
 )
