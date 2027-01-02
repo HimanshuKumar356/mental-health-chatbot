@@ -38,7 +38,7 @@ app.register_blueprint(auth_bp)
 CORS(
     app,
     resources={
-        r"/*": {
+        r"/api/.*": {
             "origins": [r"https://.*\.vercel\.app","http://localhost:5173"]
         }
     },
